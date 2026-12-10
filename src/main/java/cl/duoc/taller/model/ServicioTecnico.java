@@ -1,0 +1,79 @@
+package cl.duoc.taller.model;
+
+import java.math.BigDecimal;
+import java.text.NumberFormat;
+import java.util.Locale;
+import java.util.Objects;
+
+/**
+ * Clase abstracta con los atributos comunes a todos los servicios del taller.
+ * No se puede instanciar directamente: siempre es un Diagnostico o una Reparacion.
+ */
+public abstract class ServicioTecnico implements Cotizable {
+
+    private long id;
+    private String codigo;
+    private String nombre;
+
+    protected ServicioTecnico() {
+    }
+
+    protected ServicioTecnico(long id, String codigo, String nombre) {
+        this.id = id;
+        this.codigo = codigo;
+        this.nombre = nombre;
+    }
+
+    /** Cada subclase indica su tipo; se usa para guardarlo en la BD. */
+    public abstract TipoServicio getTipo();
+
+    /** Formatea un monto como peso chileno sin decimales: 12000 -> "$12.000". */
+    protected static String formatearPesos(BigDecimal monto) {
+        if (monto == null) {
+            return "$0";
+        }
+        NumberFormat nf = NumberFormat.getIntegerInstance(Locale.forLanguageTag("es-CL"));
+        return "$" + nf.format(monto);
+    }
+
+    public long getId() {
+        return id;
+    }
+
+    public void setId(long id) {
+        this.id = id;
+    }
+
+    public String getCodigo() {
+        return codigo;
+    }
+
+    public void setCodigo(String codigo) {
+        this.codigo = codigo;
+    }
+
+    public String getNombre() {
+        return nombre;
+    }
+
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof ServicioTecnico that)) return false;
+        return id == that.id && Objects.equals(codigo, that.codigo);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, codigo);
+    }
+
+    @Override
+    public String toString() {
+        return codigo + " - " + nombre + " (" + getTipo() + ") " + obtenerResultado();
+    }
+}
