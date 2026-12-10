@@ -1,0 +1,8 @@
+target/
+*.db
+.idea/
+*.iml
+.vscode/
+nbproject/private/
+nbactions.xml
+.DS_Store
