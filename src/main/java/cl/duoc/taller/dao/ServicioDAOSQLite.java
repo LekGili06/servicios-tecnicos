@@ -14,6 +14,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Types;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -27,17 +28,19 @@ import java.util.Optional;
 public class ServicioDAOSQLite implements ServicioDAO {
 
     private static final String SQL_INSERT =
-            "INSERT INTO servicio_tecnico (codigo, nombre, tipo, precio_fijo, tarifa_hora) VALUES (?, ?, ?, ?, ?)";
+            "INSERT INTO servicio_tecnico (codigo, nombre, tipo, precio_fijo, tarifa_hora, cliente_nombre, cliente_correo, cliente_telefono, fecha_recepcion) "
+            + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
     private static final String SQL_UPDATE =
-            "UPDATE servicio_tecnico SET codigo = ?, nombre = ?, tipo = ?, precio_fijo = ?, tarifa_hora = ? WHERE id = ?";
+            "UPDATE servicio_tecnico SET codigo = ?, nombre = ?, tipo = ?, precio_fijo = ?, tarifa_hora = ?, "
+            + "cliente_nombre = ?, cliente_correo = ?, cliente_telefono = ?, fecha_recepcion = ? WHERE id = ?";
     private static final String SQL_DELETE =
             "DELETE FROM servicio_tecnico WHERE id = ?";
     private static final String SQL_SELECT_ALL =
-            "SELECT id, codigo, nombre, tipo, precio_fijo, tarifa_hora FROM servicio_tecnico ORDER BY codigo";
+            "SELECT id, codigo, nombre, tipo, precio_fijo, tarifa_hora, cliente_nombre, cliente_correo, cliente_telefono, fecha_recepcion FROM servicio_tecnico ORDER BY codigo";
     private static final String SQL_SELECT_ID =
-            "SELECT id, codigo, nombre, tipo, precio_fijo, tarifa_hora FROM servicio_tecnico WHERE id = ?";
+            "SELECT id, codigo, nombre, tipo, precio_fijo, tarifa_hora, cliente_nombre, cliente_correo, cliente_telefono, fecha_recepcion FROM servicio_tecnico WHERE id = ?";
     private static final String SQL_SELECT_CODIGO =
-            "SELECT id, codigo, nombre, tipo, precio_fijo, tarifa_hora FROM servicio_tecnico WHERE UPPER(codigo) = UPPER(?)";
+            "SELECT id, codigo, nombre, tipo, precio_fijo, tarifa_hora, cliente_nombre, cliente_correo, cliente_telefono, fecha_recepcion FROM servicio_tecnico WHERE UPPER(codigo) = UPPER(?)";
 
     @Override
     public long insertar(ServicioTecnico s) throws PersistenciaException {
@@ -66,7 +69,7 @@ public class ServicioDAOSQLite implements ServicioDAO {
         try (Connection cn = ConexionBD.obtenerConexion();
              PreparedStatement ps = cn.prepareStatement(SQL_UPDATE)) {
             cargarParametros(ps, s);
-            ps.setLong(6, s.getId());
+            ps.setLong(10, s.getId());
             return ps.executeUpdate();
         } catch (SQLException e) {
             throw new PersistenciaException("Error al actualizar el servicio: " + e.getMessage(), e);
@@ -125,7 +128,7 @@ public class ServicioDAOSQLite implements ServicioDAO {
         }
     }
 
-    /** Parámetros 1..5 comunes a INSERT y UPDATE. La columna que no aplica queda NULL. */
+    /** Parámetros 1..9 comunes a INSERT y UPDATE. La columna de monto que no aplica queda NULL. */
     private void cargarParametros(PreparedStatement ps, ServicioTecnico s) throws SQLException {
         ps.setString(1, s.getCodigo());
         ps.setString(2, s.getNombre());
@@ -139,6 +142,10 @@ public class ServicioDAOSQLite implements ServicioDAO {
         } else {
             throw new SQLException("Subtipo de servicio no soportado: " + s.getClass().getSimpleName());
         }
+        ps.setString(6, s.getClienteNombre());
+        ps.setString(7, s.getClienteCorreo());
+        ps.setString(8, s.getClienteTelefono());
+        ps.setString(9, s.getFechaRecepcion() == null ? null : s.getFechaRecepcion().toString());
     }
 
     /** Usa la columna tipo para reconstruir la subclase correcta. */
@@ -147,10 +154,14 @@ public class ServicioDAOSQLite implements ServicioDAO {
         String codigo = rs.getString("codigo");
         String nombre = rs.getString("nombre");
         TipoServicio tipo = TipoServicio.desdeTexto(rs.getString("tipo"));
-        return switch (tipo) {
+        ServicioTecnico s = switch (tipo) {
             case DIAGNOSTICO -> new Diagnostico(id, codigo, nombre, leerDecimal(rs, "precio_fijo"));
             case REPARACION -> new Reparacion(id, codigo, nombre, leerDecimal(rs, "tarifa_hora"));
         };
+        s.setCliente(rs.getString("cliente_nombre"), rs.getString("cliente_correo"), rs.getString("cliente_telefono"));
+        String fecha = rs.getString("fecha_recepcion");
+        s.setFechaRecepcion(fecha == null ? null : LocalDate.parse(fecha));
+        return s;
     }
 
     /** SQLite guarda NUMERIC como entero o real; se lee como texto para no perder precisión. */

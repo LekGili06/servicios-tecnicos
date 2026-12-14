@@ -1,6 +1,7 @@
 package cl.duoc.taller.model;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.text.NumberFormat;
 import java.util.Locale;
 import java.util.Objects;
@@ -14,6 +15,12 @@ public abstract class ServicioTecnico implements Cotizable {
     private long id;
     private String codigo;
     private String nombre;
+
+    // Recepción de la bicicleta: fecha y datos del cliente (comunes a ambos subtipos)
+    private LocalDate fechaRecepcion;
+    private String clienteNombre;
+    private String clienteCorreo;
+    private String clienteTelefono;
 
     protected ServicioTecnico() {
     }
@@ -58,6 +65,45 @@ public abstract class ServicioTecnico implements Cotizable {
 
     public void setNombre(String nombre) {
         this.nombre = nombre;
+    }
+
+    public String getClienteNombre() {
+        return clienteNombre;
+    }
+
+    public void setClienteNombre(String clienteNombre) {
+        this.clienteNombre = clienteNombre;
+    }
+
+    public String getClienteCorreo() {
+        return clienteCorreo;
+    }
+
+    public void setClienteCorreo(String clienteCorreo) {
+        this.clienteCorreo = clienteCorreo;
+    }
+
+    public String getClienteTelefono() {
+        return clienteTelefono;
+    }
+
+    public void setClienteTelefono(String clienteTelefono) {
+        this.clienteTelefono = clienteTelefono;
+    }
+
+    public LocalDate getFechaRecepcion() {
+        return fechaRecepcion;
+    }
+
+    public void setFechaRecepcion(LocalDate fechaRecepcion) {
+        this.fechaRecepcion = fechaRecepcion;
+    }
+
+    /** Asigna los tres datos del cliente de una vez. */
+    public void setCliente(String nombre, String correo, String telefono) {
+        this.clienteNombre = nombre;
+        this.clienteCorreo = correo;
+        this.clienteTelefono = telefono;
     }
 
     @Override

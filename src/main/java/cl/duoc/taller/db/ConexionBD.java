@@ -2,7 +2,10 @@ package cl.duoc.taller.db;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.HashSet;
+import java.util.Set;
 import java.sql.Statement;
 
 /**
@@ -26,6 +29,10 @@ public final class ConexionBD {
                 tipo         TEXT    NOT NULL CHECK (tipo IN ('DIAGNOSTICO','REPARACION')),
                 precio_fijo  NUMERIC NULL CHECK (precio_fijo IS NULL OR precio_fijo > 0),
                 tarifa_hora  NUMERIC NULL CHECK (tarifa_hora IS NULL OR tarifa_hora > 0),
+                cliente_nombre   TEXT NULL,
+                cliente_correo   TEXT NULL,
+                cliente_telefono TEXT NULL,
+                fecha_recepcion  TEXT NULL,  -- formato ISO yyyy-MM-dd
                 CHECK ( (tipo = 'DIAGNOSTICO' AND precio_fijo IS NOT NULL AND tarifa_hora IS NULL)
                      OR (tipo = 'REPARACION'  AND tarifa_hora IS NOT NULL AND precio_fijo IS NULL) )
             )""";
@@ -50,11 +57,29 @@ public final class ConexionBD {
         return DriverManager.getConnection(url);
     }
 
-    /** Crea la tabla si no existe. Se llama una vez al iniciar la aplicación. */
+    /** Columnas agregadas después de la primera versión (recepción: cliente y fecha). */
+    private static final String[] COLUMNAS_CLIENTE = {"cliente_nombre", "cliente_correo", "cliente_telefono", "fecha_recepcion"};
+
+    /**
+     * Crea la tabla si no existe. Si la base es de una versión anterior,
+     * agrega las columnas del cliente que falten (migración simple con ALTER TABLE).
+     */
     public static void inicializar() throws SQLException {
         try (Connection cn = obtenerConexion();
              Statement st = cn.createStatement()) {
             st.execute(DDL);
+
+            Set<String> existentes = new HashSet<>();
+            try (ResultSet rs = st.executeQuery("PRAGMA table_info(servicio_tecnico)")) {
+                while (rs.next()) {
+                    existentes.add(rs.getString("name"));
+                }
+            }
+            for (String columna : COLUMNAS_CLIENTE) {
+                if (!existentes.contains(columna)) {
+                    st.execute("ALTER TABLE servicio_tecnico ADD COLUMN " + columna + " TEXT NULL");
+                }
+            }
         }
     }
 }

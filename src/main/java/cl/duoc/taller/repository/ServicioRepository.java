@@ -9,10 +9,12 @@ import cl.duoc.taller.model.ServicioTecnico;
 import cl.duoc.taller.model.TipoServicio;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 /**
  * Capa intermedia entre el controlador y el DAO.
@@ -22,6 +24,11 @@ import java.util.Optional;
 public class ServicioRepository {
 
     private final ServicioDAO dao;
+
+    /** Correo simple: texto@dominio.ext */
+    private static final Pattern CORREO = Pattern.compile("^[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+$");
+    /** Teléfono: 8 a 12 dígitos, con + opcional al inicio (se ignoran espacios y guiones). Ej: +56 9 1234 5678 */
+    private static final Pattern TELEFONO = Pattern.compile("^\\+?\\d{8,12}$");
 
     public ServicioRepository(ServicioDAO dao) {
         this.dao = dao;
@@ -62,7 +69,7 @@ public class ServicioRepository {
     // ------------------------------------------------------------ Búsquedas
     // Sobrecarga funcional: misma operación "buscar" con distintos parámetros.
 
-    /** Filtra por código o nombre (contiene, sin distinguir mayúsculas). */
+    /** Filtra por código, nombre o cliente (contiene, sin distinguir mayúsculas). */
     public List<ServicioTecnico> buscar(String texto) throws PersistenciaException {
         return buscar(texto, null);
     }
@@ -88,7 +95,8 @@ public class ServicioRepository {
         String criterio = texto == null ? "" : texto.trim().toLowerCase(Locale.ROOT);
         boolean coincideTexto = criterio.isEmpty()
                 || s.getCodigo().toLowerCase(Locale.ROOT).contains(criterio)
-                || s.getNombre().toLowerCase(Locale.ROOT).contains(criterio);
+                || s.getNombre().toLowerCase(Locale.ROOT).contains(criterio)
+                || (s.getClienteNombre() != null && s.getClienteNombre().toLowerCase(Locale.ROOT).contains(criterio));
         boolean coincideTipo = tipo == null || s.getTipo() == tipo;
         return coincideTexto && coincideTipo;
     }
@@ -109,10 +117,34 @@ public class ServicioRepository {
         if (s.getNombre() == null || s.getNombre().isBlank()) {
             throw new ValidacionException("El nombre (texto descriptivo) es obligatorio.");
         }
+        validarCliente(s);
         if (s instanceof Diagnostico d) {
             validarPositivo(d.getPrecioFijo(), "El precio fijo");
         } else if (s instanceof Reparacion r) {
             validarPositivo(r.getTarifaHora(), "La tarifa por hora");
+        }
+    }
+
+    /**
+     * Reglas de la recepción: fecha obligatoria y no futura; nombre del cliente
+     * obligatorio; correo y teléfono con formato válido.
+     */
+    public void validarCliente(ServicioTecnico s) throws ValidacionException {
+        if (s.getFechaRecepcion() == null) {
+            throw new ValidacionException("La fecha de recepción es obligatoria.");
+        }
+        if (s.getFechaRecepcion().isAfter(LocalDate.now())) {
+            throw new ValidacionException("La fecha de recepción no puede ser futura.");
+        }
+        if (s.getClienteNombre() == null || s.getClienteNombre().isBlank()) {
+            throw new ValidacionException("El nombre del cliente es obligatorio.");
+        }
+        if (s.getClienteCorreo() == null || !CORREO.matcher(s.getClienteCorreo().trim()).matches()) {
+            throw new ValidacionException("Ingrese un correo válido (ej: nombre@correo.cl).");
+        }
+        String telefono = s.getClienteTelefono() == null ? "" : s.getClienteTelefono().replaceAll("[\\s-]", "");
+        if (!TELEFONO.matcher(telefono).matches()) {
+            throw new ValidacionException("Ingrese un teléfono válido (ej: +56 9 1234 5678).");
         }
     }
 
