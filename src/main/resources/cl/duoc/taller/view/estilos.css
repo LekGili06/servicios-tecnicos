@@ -275,3 +275,19 @@
     -fx-border-color: #d5dce3;
     -fx-border-radius: 8;
 }
+
+/* ---------- Marcas autorizadas ---------- */
+.franja-marcas {
+    -fx-background-color: white;
+    -fx-border-color: transparent transparent #e3e8ee transparent;
+}
+
+.titulo-marcas {
+    -fx-text-fill: #0f4c5c;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.marca {
+    -fx-padding: 2 6 2 6;
+}

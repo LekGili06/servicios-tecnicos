@@ -22,6 +22,12 @@ La primera vez que se abre (base vacía) la app carga 6 servicios de ejemplo del
 También puedes cargarlos a mano: `sqlite3 servicios_tecnicos.db < sql/script.sql`
 (o abre el script en DB Browser for SQLite y ejecútalo).
 
+## Logos de marcas autorizadas (opcional)
+
+Crea una carpeta `marcas/` junto al proyecto (donde está `pom.xml`) y copia ahí los logos oficiales
+en PNG o JPG. La app los muestra en la barra superior bajo "Servicio autorizado". Si la carpeta no
+existe, ese espacio no aparece. La carpeta está en `.gitignore`: los logos son de sus marcas y no se suben al repo.
+
 ## Estructura
 
 ```

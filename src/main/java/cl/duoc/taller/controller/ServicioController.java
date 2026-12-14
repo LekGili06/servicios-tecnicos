@@ -123,6 +123,7 @@ public class ServicioController {
 
         ocultarConfirmacion();
         limpiarFormulario();
+        cargarMarcas();
         recargar();
     }
 
@@ -130,6 +131,42 @@ public class ServicioController {
 
     // ------------------------------------------------------------ Asistente
     @FXML private Label lblAsistente;
+    @FXML private HBox panelMarcas;
+
+    /** Carpeta (junto a la app) con los logos de las marcas autorizadas, en PNG o JPG. */
+    private static final java.nio.file.Path CARPETA_MARCAS = java.nio.file.Path.of("marcas");
+
+    /**
+     * Muestra en la barra superior las imágenes que haya en la carpeta "marcas".
+     * Si la carpeta no existe o está vacía, el panel se oculta.
+     */
+    private void cargarMarcas() {
+        panelMarcas.getChildren().clear(); // la franja solo muestra lo que haya en la carpeta
+        if (java.nio.file.Files.isDirectory(CARPETA_MARCAS)) {
+            try (java.util.stream.Stream<java.nio.file.Path> archivos = java.nio.file.Files.list(CARPETA_MARCAS)) {
+                archivos.filter(p -> p.getFileName().toString().toLowerCase().matches(".*\\.(png|jpg|jpeg)$"))
+                        .sorted()
+                        .forEach(p -> {
+                            javafx.scene.image.ImageView logo =
+                                    new javafx.scene.image.ImageView(new javafx.scene.image.Image(p.toUri().toString()));
+                            logo.setFitHeight(30);
+                            logo.setPreserveRatio(true);
+                            logo.setSmooth(true);
+                            javafx.scene.layout.StackPane caja = new javafx.scene.layout.StackPane(logo);
+                            caja.getStyleClass().add("marca");
+                            panelMarcas.getChildren().add(caja);
+                        });
+            } catch (java.io.IOException e) {
+                // Sin logos no es un error de la app: simplemente no se muestran.
+            }
+        }
+        if (!panelMarcas.getChildren().isEmpty()) {
+            Label titulo = new Label("Servicio técnico autorizado:");
+            titulo.getStyleClass().add("titulo-marcas");
+            panelMarcas.getChildren().add(0, titulo);
+        }
+        mostrar(panelMarcas, !panelMarcas.getChildren().isEmpty());
+    }
 
     /** Consejos que muestra el asistente; cada clic pasa al siguiente (ciclo con índice). */
     private static final String[] CONSEJOS = {

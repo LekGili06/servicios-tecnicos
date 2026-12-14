@@ -28,6 +28,7 @@
 
     <!-- ===================== ARRIBA: título + buscador ===================== -->
     <top>
+      <VBox>
         <HBox alignment="CENTER_LEFT" spacing="14.0" styleClass="barra-superior">
             <padding><Insets bottom="16.0" left="22.0" right="22.0" top="16.0"/></padding>
             <!-- Asistente "Bielo": robot mecánico dibujado con figuras JavaFX. Al hacer clic da consejos. -->
@@ -47,7 +48,7 @@
                                  content="M2 12 L8 6 M7 3 a3 3 0 1 0 4 4 l-2 -1 l-1 -2 Z"/>
                     </Group>
                 </StackPane>
-                <Label fx:id="lblAsistente" styleClass="asistente-globo" text="¿Te ayudo?">
+                <Label fx:id="lblAsistente" minWidth="-Infinity" styleClass="asistente-globo" text="¿Te ayudo?">
                     <tooltip><Tooltip text="Haz clic y Bielo te da un consejo"/></tooltip>
                 </Label>
             </HBox>
@@ -58,13 +59,18 @@
                          content="M2 17 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M15 17 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M5.5 17 L9 9.5 L15.5 9.5 L18.5 17 M9 9.5 L12 17 L15.5 9.5 M7.5 7 L10.5 7 M15.5 9.5 L14.5 6 L17 6"/>
             </StackPane>
             <VBox spacing="2.0">
-                <Label styleClass="titulo" text="Servicios técnicos"/>
-                <Label styleClass="subtitulo-barra" text="Taller de bicicletas · Diagnósticos y reparaciones"/>
+                <Label minWidth="-Infinity" styleClass="titulo" text="Servicios técnicos"/>
+                <Label minWidth="-Infinity" styleClass="subtitulo-barra" text="Taller de bicicletas · Diagnósticos y reparaciones"/>
             </VBox>
             <Region HBox.hgrow="ALWAYS"/>
             <TextField fx:id="txtBuscar" prefWidth="300.0" promptText="Buscar por código, nombre o cliente" styleClass="buscador"/>
             <ComboBox fx:id="cmbFiltroTipo" prefWidth="150.0" styleClass="filtro"/>
         </HBox>
+        <!-- Marcas: franja que se llena con las imágenes de la carpeta "marcas" (si existe). -->
+        <HBox fx:id="panelMarcas" alignment="CENTER_LEFT" spacing="10.0" styleClass="franja-marcas">
+            <padding><Insets bottom="6.0" left="22.0" right="22.0" top="6.0"/></padding>
+        </HBox>
+      </VBox>
     </top>
 
     <!-- ===================== IZQUIERDA: tabla ===================== -->
