@@ -253,3 +253,25 @@
 .separador-barra .line {
     -fx-border-color: rgba(255, 255, 255, 0.3);
 }
+
+.encabezado-grupo {
+    -fx-text-fill: #16808a;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 6 0 0 0;
+    -fx-border-color: transparent transparent #e3e8ee transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-max-width: Infinity;
+}
+
+.date-picker > .text-field {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.date-picker {
+    -fx-background-color: #f7f9fb;
+    -fx-background-radius: 8;
+    -fx-border-color: #d5dce3;
+    -fx-border-radius: 8;
+}

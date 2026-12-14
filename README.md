@@ -69,7 +69,7 @@ Flujo MVC: **Vista (FXML) → Controller → Repository → DAO (interfaz) → S
 - Dependencias `javafx-controls` y `javafx-fxml` en `pom.xml`; `module-info.java` con `opens ... to javafx.fxml`.
 - Un solo FXML (`servicios.fxml`): buscador arriba, tabla a la izquierda, formulario a la derecha.
 - `TableView` sobre `ObservableList` → `FilteredList` → `SortedList`.
-- Filtra **mientras se escribe** (y por tipo con el combo del buscador).
+- Filtra **mientras se escribe** (código, nombre o cliente) (y por tipo con el combo del buscador).
 - Al elegir el tipo se muestran solo sus campos; seleccionar una fila carga el formulario.
 - **Guardar** valida, **Cancelar** limpia, **Eliminar** pide confirmación en un panel de la misma vista.
 - El listado se recarga después de cada operación exitosa.
@@ -81,9 +81,12 @@ Flujo MVC: **Vista (FXML) → Controller → Repository → DAO (interfaz) → S
 - CRUD 100 % parametrizado; se verifican las filas afectadas en insertar/actualizar/eliminar.
 
 ### Reglas de negocio
+- Recepción de la bicicleta: **fecha de recepción** obligatoria y no futura; **cliente** obligatorio;
+  **correo** con formato válido y **teléfono** de 8 a 12 dígitos (acepta `+56 9 1234 5678`).
 - Código y nombre obligatorios; código único (sin distinguir mayúsculas).
 - Precio fijo / tarifa por hora: obligatorios y positivos (acepta `12000`, `12.000`, `8000,5`).
-- La validación de fechas de la pauta general **no aplica**: el modelo mínimo del caso no tiene fechas.
+- La regla de fechas requeridas se cumple con la fecha de recepción.
+- Si la base viene de una versión anterior, `ConexionBD.inicializar` agrega las columnas nuevas con `ALTER TABLE`.
 
 ## Git (proyecto individual, mínimo 10 commits)
 

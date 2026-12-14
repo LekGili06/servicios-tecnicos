@@ -15,8 +15,11 @@ import javafx.collections.transformation.FilteredList;
 import javafx.collections.transformation.SortedList;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -41,6 +44,13 @@ public class ServicioController {
     @FXML private TableColumn<ServicioTecnico, String> colNombre;
     @FXML private TableColumn<ServicioTecnico, String> colTipo;
     @FXML private TableColumn<ServicioTecnico, String> colResultado;
+    @FXML private TableColumn<ServicioTecnico, String> colCliente;
+
+    @FXML private TableColumn<ServicioTecnico, String> colRecepcion;
+    @FXML private DatePicker dpFechaRecepcion;
+    @FXML private TextField txtClienteNombre;
+    @FXML private TextField txtClienteCorreo;
+    @FXML private TextField txtClienteTelefono;
     @FXML private Label lblTotal;
 
     // --- Formulario
@@ -60,6 +70,7 @@ public class ServicioController {
     @FXML private Label lblConfirmacion;
 
     private static final String FILTRO_TODOS = "Todos";
+    private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
     private final ServicioRepository repository = new ServicioRepository(new ServicioDAOSQLite());
     private final ObservableList<ServicioTecnico> servicios = FXCollections.observableArrayList();
@@ -76,6 +87,12 @@ public class ServicioController {
         colTipo.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getTipo().getEtiqueta()));
         // Polimorfismo: cada subtipo entrega su propio resultado.
         colResultado.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().obtenerResultado()));
+        colRecepcion.setCellValueFactory(c -> new SimpleStringProperty(
+                c.getValue().getFechaRecepcion() == null ? "—" : c.getValue().getFechaRecepcion().format(FECHA)));
+        dpFechaRecepcion.setPromptText("dd-MM-aaaa");
+        dpFechaRecepcion.setConverter(new javafx.util.converter.LocalDateStringConverter(FECHA, FECHA));
+        colCliente.setCellValueFactory(c -> new SimpleStringProperty(
+                c.getValue().getClienteNombre() == null ? "—" : c.getValue().getClienteNombre()));
 
         filtrados = new FilteredList<>(servicios, s -> true);
         SortedList<ServicioTecnico> ordenados = new SortedList<>(filtrados);
@@ -117,10 +134,11 @@ public class ServicioController {
     /** Consejos que muestra el asistente; cada clic pasa al siguiente (ciclo con índice). */
     private static final String[] CONSEJOS = {
             "Elige el tipo: Diagnóstico pide precio fijo y Reparación pide tarifa por hora.",
-            "Escribe en el buscador y la tabla se filtra al instante por código o nombre.",
+            "Escribe en el buscador y la tabla se filtra al instante por código, nombre o cliente.",
             "Haz clic en una fila para cargarla en el formulario y editarla.",
             "Los montos deben ser positivos. Puedes escribir 12000 o 12.000.",
-            "Para eliminar, selecciona una fila y confirma en el panel de abajo."
+            "Para eliminar, selecciona una fila y confirma en el panel de abajo.",
+            "Al recibir una bicicleta registra la fecha y los datos del cliente: correo con @ y teléfono de 8 a 12 dígitos."
     };
     private int consejoActual = 0;
 
@@ -236,12 +254,33 @@ public class ServicioController {
         }
 
         long id = seleccionado == null ? 0L : seleccionado.getId();
-        return switch (tipo) {
+        ServicioTecnico servicio = switch (tipo) {
             case DIAGNOSTICO -> new Diagnostico(id, codigo, nombre,
                     ServicioRepository.parsearMonto(txtPrecioFijo.getText(), "El precio fijo"));
             case REPARACION -> new Reparacion(id, codigo, nombre,
                     ServicioRepository.parsearMonto(txtTarifaHora.getText(), "La tarifa por hora"));
         };
+        servicio.setFechaRecepcion(leerFecha());
+        servicio.setCliente(texto(txtClienteNombre), texto(txtClienteCorreo).toLowerCase(), texto(txtClienteTelefono));
+        return servicio;
+    }
+
+    /** Lee la fecha del DatePicker, también si se escribió a mano y no se presionó Enter. */
+    private LocalDate leerFecha() throws ValidacionException {
+        String escrito = dpFechaRecepcion.getEditor().getText();
+        if (escrito == null || escrito.isBlank()) {
+            return null;
+        }
+        try {
+            return LocalDate.parse(escrito.trim(), FECHA);
+        } catch (java.time.format.DateTimeParseException e) {
+            throw new ValidacionException("La fecha de recepción debe tener el formato dd-MM-aaaa.");
+        }
+    }
+
+    /** Texto del campo sin espacios sobrantes (nunca null). */
+    private static String texto(TextField campo) {
+        return campo.getText() == null ? "" : campo.getText().trim();
     }
 
     private void cargarEnFormulario(ServicioTecnico s) {
@@ -250,6 +289,10 @@ public class ServicioController {
         txtCodigo.setText(s.getCodigo());
         txtNombre.setText(s.getNombre());
         cmbTipo.setValue(s.getTipo());
+        dpFechaRecepcion.setValue(s.getFechaRecepcion());
+        txtClienteNombre.setText(s.getClienteNombre());
+        txtClienteCorreo.setText(s.getClienteCorreo());
+        txtClienteTelefono.setText(s.getClienteTelefono());
         txtPrecioFijo.clear();
         txtTarifaHora.clear();
         if (s instanceof Diagnostico d) {
@@ -268,6 +311,10 @@ public class ServicioController {
         txtNombre.clear();
         txtPrecioFijo.clear();
         txtTarifaHora.clear();
+        txtClienteNombre.clear();
+        txtClienteCorreo.clear();
+        txtClienteTelefono.clear();
+        dpFechaRecepcion.setValue(LocalDate.now()); // por defecto: se recibe hoy
         cmbTipo.setValue(null);
         mostrarCamposDelTipo(null);
         lblModo.setText("Nuevo servicio");
