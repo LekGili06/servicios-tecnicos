@@ -214,3 +214,42 @@
     -fx-border-radius: 8;
     -fx-background-radius: 8;
 }
+
+/* ---------- Asistente "Bielo" ---------- */
+.asistente {
+    -fx-cursor: hand;
+}
+
+.asistente-avatar {
+    -fx-background-color: #ffd166;
+    -fx-background-radius: 26;
+    -fx-border-color: white;
+    -fx-border-width: 2;
+    -fx-border-radius: 26;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.25), 6, 0, 0, 1);
+}
+
+.asistente:hover .asistente-avatar {
+    -fx-background-color: #ffe08f;
+}
+
+.robot-cabeza { -fx-fill: #e9eef2; -fx-stroke: #26313d; -fx-stroke-width: 1.5; }
+.robot-oreja  { -fx-fill: #16808a; }
+.robot-ojo    { -fx-fill: #16808a; }
+.robot-antena { -fx-fill: #ef476f; }
+.robot-linea  { -fx-stroke: #26313d; -fx-stroke-width: 1.5; }
+.robot-boca   { -fx-stroke: #26313d; -fx-stroke-width: 1.5; -fx-stroke-line-cap: round; }
+.robot-llave  { -fx-fill: #8a96a3; -fx-stroke: #26313d; -fx-stroke-width: 1.2; -fx-stroke-line-cap: round; }
+
+.asistente-globo {
+    -fx-background-color: white;
+    -fx-background-radius: 12 12 12 2;
+    -fx-padding: 5 10 5 10;
+    -fx-text-fill: #0f4c5c;
+    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+}
+
+.separador-barra .line {
+    -fx-border-color: rgba(255, 255, 255, 0.3);
+}

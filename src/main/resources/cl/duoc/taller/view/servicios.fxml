@@ -13,6 +13,11 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.shape.SVGPath?>
+<?import javafx.scene.shape.Rectangle?>
+<?import javafx.scene.shape.Circle?>
+<?import javafx.scene.shape.Line?>
+<?import javafx.scene.Group?>
+<?import javafx.scene.control.Tooltip?>
 <?import javafx.scene.layout.StackPane?>
 
 <!-- Pantalla única: buscador arriba, tabla a la izquierda, formulario a la derecha. -->
@@ -24,6 +29,28 @@
     <top>
         <HBox alignment="CENTER_LEFT" spacing="14.0" styleClass="barra-superior">
             <padding><Insets bottom="16.0" left="22.0" right="22.0" top="16.0"/></padding>
+            <!-- Asistente "Bielo": robot mecánico dibujado con figuras JavaFX. Al hacer clic da consejos. -->
+            <HBox fx:id="asistente" alignment="CENTER_LEFT" spacing="6.0" styleClass="asistente" onMouseClicked="#onAyuda">
+                <StackPane styleClass="asistente-avatar" minWidth="52.0" minHeight="52.0" maxWidth="52.0" maxHeight="52.0">
+                    <Group>
+                        <Line startX="20" startY="2" endX="20" endY="8" styleClass="robot-linea"/>
+                        <Circle centerX="20" centerY="2" radius="2.5" styleClass="robot-antena"/>
+                        <Rectangle x="6" y="8" width="28" height="22" arcWidth="10" arcHeight="10" styleClass="robot-cabeza"/>
+                        <Circle centerX="14" centerY="18" radius="3.5" styleClass="robot-ojo"/>
+                        <Circle centerX="26" centerY="18" radius="3.5" styleClass="robot-ojo"/>
+                        <Line startX="15" startY="25" endX="25" endY="25" styleClass="robot-boca"/>
+                        <Rectangle x="3" y="15" width="3" height="7" arcWidth="2" arcHeight="2" styleClass="robot-oreja"/>
+                        <Rectangle x="34" y="15" width="3" height="7" arcWidth="2" arcHeight="2" styleClass="robot-oreja"/>
+                        <!-- llave inglesa -->
+                        <SVGPath layoutX="27" layoutY="26" styleClass="robot-llave"
+                                 content="M2 12 L8 6 M7 3 a3 3 0 1 0 4 4 l-2 -1 l-1 -2 Z"/>
+                    </Group>
+                </StackPane>
+                <Label fx:id="lblAsistente" styleClass="asistente-globo" text="¿Te ayudo?">
+                    <tooltip><Tooltip text="Haz clic y Bielo te da un consejo"/></tooltip>
+                </Label>
+            </HBox>
+            <Separator orientation="VERTICAL" styleClass="separador-barra"/>
             <!-- Ícono de bicicleta dibujado con SVG (no depende de imágenes externas) -->
             <StackPane styleClass="logo" minWidth="46.0" minHeight="46.0" maxWidth="46.0" maxHeight="46.0">
                 <SVGPath styleClass="logo-icono" scaleX="1.35" scaleY="1.35"

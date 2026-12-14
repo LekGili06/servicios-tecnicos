@@ -111,6 +111,26 @@ public class ServicioController {
 
     // ================================================================ Acciones
 
+    // ------------------------------------------------------------ Asistente
+    @FXML private Label lblAsistente;
+
+    /** Consejos que muestra el asistente; cada clic pasa al siguiente (ciclo con índice). */
+    private static final String[] CONSEJOS = {
+            "Elige el tipo: Diagnóstico pide precio fijo y Reparación pide tarifa por hora.",
+            "Escribe en el buscador y la tabla se filtra al instante por código o nombre.",
+            "Haz clic en una fila para cargarla en el formulario y editarla.",
+            "Los montos deben ser positivos. Puedes escribir 12000 o 12.000.",
+            "Para eliminar, selecciona una fila y confirma en el panel de abajo."
+    };
+    private int consejoActual = 0;
+
+    @FXML
+    private void onAyuda() {
+        mostrarInfo("Bielo: " + CONSEJOS[consejoActual]);
+        consejoActual = (consejoActual + 1) % CONSEJOS.length;
+        lblAsistente.setText("¡Otro consejo!");
+    }
+
     @FXML
     private void onNuevo() {
         tablaServicios.getSelectionModel().clearSelection();
