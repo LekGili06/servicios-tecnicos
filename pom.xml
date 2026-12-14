@@ -38,6 +38,19 @@
             <version>${sqlite.version}</version>
         </dependency>
 
+        <!-- sqlite-jdbc (como módulo) requiere org.slf4j; slf4j-nop silencia sus logs -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+            <version>2.0.16</version>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-nop</artifactId>
+            <version>2.0.16</version>
+            <scope>runtime</scope>
+        </dependency>
+
         <!-- Pruebas -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
