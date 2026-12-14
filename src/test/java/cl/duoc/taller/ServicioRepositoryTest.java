@@ -59,10 +59,10 @@ class ServicioRepositoryTest {
 
     @Test
     void busquedaSobrecargada() throws Exception {
-        repo.guardar(new Diagnostico("A-01", "Revision motor", new BigDecimal("12000")));
-        repo.guardar(new Reparacion("B-02", "Reparacion motor", new BigDecimal("8000")));
-        assertEquals(2, repo.buscar("motor").size());
-        assertEquals(1, repo.buscar("motor", TipoServicio.REPARACION).size());
+        repo.guardar(new Diagnostico("A-01", "Revision de frenos", new BigDecimal("12000")));
+        repo.guardar(new Reparacion("B-02", "Reparacion de frenos", new BigDecimal("8000")));
+        assertEquals(2, repo.buscar("frenos").size());
+        assertEquals(1, repo.buscar("frenos", TipoServicio.REPARACION).size());
         assertEquals(1, repo.buscar("a-01").size());
     }
 

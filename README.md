@@ -1,6 +1,6 @@
 # Servicios técnicos — DSY1102 Evaluación Final Transversal (Caso 03)
 
-Mantenedor JavaFX (MVC) para registrar, listar, editar y eliminar servicios de un taller:
+Mantenedor JavaFX (MVC) para registrar, listar, editar y eliminar servicios de un **taller de bicicletas**:
 **Diagnóstico** (precio fijo) y **Reparación** (tarifa por hora), guardados en la misma tabla SQLite.
 
 ## Requisitos
@@ -18,7 +18,8 @@ mvn test                                   # pruebas del CRUD contra una BD temp
 mvn compile exec:java -Dexec.mainClass=cl.duoc.taller.DemoPolimorfismo   # demo de polimorfismo por consola
 ```
 
-Datos de ejemplo (opcional): `sqlite3 servicios_tecnicos.db < sql/script.sql`
+La primera vez que se abre (base vacía) la app carga 6 servicios de ejemplo del taller de bicicletas.
+También puedes cargarlos a mano: `sqlite3 servicios_tecnicos.db < sql/script.sql`
 (o abre el script en DB Browser for SQLite y ejecútalo).
 
 ## Estructura

@@ -20,10 +20,10 @@ public class DemoPolimorfismo {
 
     public static void main(String[] args) {
         List<ServicioTecnico> servicios = new ArrayList<>();
-        servicios.add(new Diagnostico("A-01", "Diagnóstico general", new BigDecimal("12000")));
-        servicios.add(new Reparacion("B-02", "Cambio de pantalla", new BigDecimal("8000")));
-        servicios.add(new Diagnostico("A-02", "Revisión eléctrica", new BigDecimal("15000")));
-        servicios.add(new Reparacion("B-03", "Mantención de motor", new BigDecimal("10500")));
+        servicios.add(new Diagnostico("A-01", "Diagnóstico general de bicicleta", new BigDecimal("12000")));
+        servicios.add(new Reparacion("B-02", "Cambio de cadena y piñones", new BigDecimal("8000")));
+        servicios.add(new Diagnostico("A-02", "Revisión de frenos", new BigDecimal("15000")));
+        servicios.add(new Reparacion("B-03", "Centrado de ruedas", new BigDecimal("10500")));
 
         int diagnosticos = 0;
         int reparaciones = 0;
@@ -31,7 +31,7 @@ public class DemoPolimorfismo {
         for (ServicioTecnico s : servicios) {
             // Llamada polimórfica: el mismo mensaje, distinta respuesta.
             Cotizable c = s;
-            System.out.printf("%-6s %-22s %-12s %s%n", s.getCodigo(), s.getNombre(), s.getTipo(), c.obtenerResultado());
+            System.out.printf("%-6s %-34s %-12s %s%n", s.getCodigo(), s.getNombre(), s.getTipo(), c.obtenerResultado());
 
             if (s instanceof Diagnostico) {
                 diagnosticos++;
