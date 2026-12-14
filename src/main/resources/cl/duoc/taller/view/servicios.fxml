@@ -12,6 +12,8 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
+<?import javafx.scene.layout.StackPane?>
 
 <!-- Pantalla única: buscador arriba, tabla a la izquierda, formulario a la derecha. -->
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
@@ -20,19 +22,29 @@
 
     <!-- ===================== ARRIBA: título + buscador ===================== -->
     <top>
-        <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="barra-superior">
-            <padding><Insets bottom="12.0" left="16.0" right="16.0" top="12.0"/></padding>
-            <Label styleClass="titulo" text="Servicios técnicos"/>
+        <HBox alignment="CENTER_LEFT" spacing="14.0" styleClass="barra-superior">
+            <padding><Insets bottom="16.0" left="22.0" right="22.0" top="16.0"/></padding>
+            <!-- Ícono de bicicleta dibujado con SVG (no depende de imágenes externas) -->
+            <StackPane styleClass="logo" minWidth="46.0" minHeight="46.0" maxWidth="46.0" maxHeight="46.0">
+                <SVGPath styleClass="logo-icono" scaleX="1.35" scaleY="1.35"
+                         content="M2 17 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M15 17 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M5.5 17 L9 9.5 L15.5 9.5 L18.5 17 M9 9.5 L12 17 L15.5 9.5 M7.5 7 L10.5 7 M15.5 9.5 L14.5 6 L17 6"/>
+            </StackPane>
+            <VBox spacing="2.0">
+                <Label styleClass="titulo" text="Servicios técnicos"/>
+                <Label styleClass="subtitulo-barra" text="Taller de bicicletas · Diagnósticos y reparaciones"/>
+            </VBox>
             <Region HBox.hgrow="ALWAYS"/>
-            <TextField fx:id="txtBuscar" prefWidth="280.0" promptText="Buscar por código o nombre"/>
-            <ComboBox fx:id="cmbFiltroTipo" prefWidth="140.0"/>
+            <TextField fx:id="txtBuscar" prefWidth="300.0" promptText="Buscar por código o nombre" styleClass="buscador"/>
+            <ComboBox fx:id="cmbFiltroTipo" prefWidth="150.0" styleClass="filtro"/>
         </HBox>
     </top>
 
     <!-- ===================== IZQUIERDA: tabla ===================== -->
     <center>
-        <VBox spacing="6.0">
-            <padding><Insets bottom="16.0" left="16.0" right="8.0" top="4.0"/></padding>
+        <VBox spacing="10.0" styleClass="tarjeta">
+            <BorderPane.margin><Insets bottom="18.0" left="18.0" right="9.0" top="18.0"/></BorderPane.margin>
+            <padding><Insets bottom="14.0" left="14.0" right="14.0" top="14.0"/></padding>
+            <Label styleClass="encabezado-seccion" text="Servicios registrados"/>
             <TableView fx:id="tablaServicios" VBox.vgrow="ALWAYS">
                 <columns>
                     <TableColumn fx:id="colCodigo" prefWidth="90.0" text="Código"/>
@@ -50,40 +62,41 @@
 
     <!-- ===================== DERECHA: formulario ===================== -->
     <right>
-        <VBox prefWidth="340.0" spacing="8.0" styleClass="formulario">
-            <padding><Insets bottom="16.0" left="16.0" right="16.0" top="12.0"/></padding>
-            <BorderPane.margin><Insets bottom="16.0" right="16.0" top="4.0"/></BorderPane.margin>
+        <VBox prefWidth="360.0" spacing="8.0" styleClass="tarjeta">
+            <padding><Insets bottom="18.0" left="18.0" right="18.0" top="16.0"/></padding>
+            <BorderPane.margin><Insets bottom="18.0" left="9.0" right="18.0" top="18.0"/></BorderPane.margin>
 
             <Label fx:id="lblModo" styleClass="subtitulo" text="Nuevo servicio"/>
 
-            <Label text="Código *"/>
+            <Label styleClass="etiqueta-campo" text="Código *"/>
             <TextField fx:id="txtCodigo" promptText="Ej: A-01"/>
 
-            <Label text="Nombre *"/>
-            <TextField fx:id="txtNombre" promptText="Texto descriptivo del servicio"/>
+            <Label styleClass="etiqueta-campo" text="Nombre *"/>
+            <TextField fx:id="txtNombre" promptText="Ej: Ajuste de frenos"/>
 
-            <Label text="Tipo *"/>
+            <Label styleClass="etiqueta-campo" text="Tipo *"/>
             <ComboBox fx:id="cmbTipo" maxWidth="Infinity" promptText="Seleccione el tipo"/>
 
             <!-- Campos de Diagnostico -->
             <VBox fx:id="panelDiagnostico" spacing="4.0" styleClass="panel-tipo">
-                <Label text="Precio fijo ($) *"/>
+                <Label styleClass="etiqueta-campo" text="Precio fijo ($) *"/>
                 <TextField fx:id="txtPrecioFijo" promptText="Ej: 12000"/>
             </VBox>
 
             <!-- Campos de Reparacion -->
             <VBox fx:id="panelReparacion" spacing="4.0" styleClass="panel-tipo">
-                <Label text="Tarifa por hora ($) *"/>
+                <Label styleClass="etiqueta-campo" text="Tarifa por hora ($) *"/>
                 <TextField fx:id="txtTarifaHora" promptText="Ej: 8000"/>
             </VBox>
 
             <Separator/>
 
+            <!-- Orden de la pauta: Nuevo | Guardar | Cancelar | Eliminar -->
             <HBox spacing="6.0">
-                <Button onAction="#onNuevo" text="Nuevo"/>
-                <Button defaultButton="true" onAction="#onGuardar" styleClass="primario" text="Guardar"/>
-                <Button onAction="#onCancelar" text="Cancelar"/>
-                <Button fx:id="btnEliminar" onAction="#onEliminar" styleClass="peligro" text="Eliminar"/>
+                <Button maxWidth="Infinity" HBox.hgrow="ALWAYS" onAction="#onNuevo" styleClass="secundario" text="Nuevo"/>
+                <Button defaultButton="true" maxWidth="Infinity" HBox.hgrow="ALWAYS" onAction="#onGuardar" styleClass="primario" text="Guardar"/>
+                <Button maxWidth="Infinity" HBox.hgrow="ALWAYS" onAction="#onCancelar" styleClass="secundario" text="Cancelar"/>
+                <Button fx:id="btnEliminar" maxWidth="Infinity" HBox.hgrow="ALWAYS" onAction="#onEliminar" styleClass="peligro" text="Eliminar"/>
             </HBox>
 
             <!-- Mensajes -->
