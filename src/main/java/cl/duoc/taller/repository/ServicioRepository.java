@@ -90,7 +90,7 @@ public class ServicioRepository {
         return resultado;
     }
 
-    /** ¿El servicio coincide con el texto (código o nombre) y con el tipo? */
+    /** ¿El servicio coincide con el texto (código, nombre o cliente) y con el tipo? */
     public static boolean coincide(ServicioTecnico s, String texto, TipoServicio tipo) {
         String criterio = texto == null ? "" : texto.trim().toLowerCase(Locale.ROOT);
         boolean coincideTexto = criterio.isEmpty()
