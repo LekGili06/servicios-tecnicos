@@ -74,7 +74,7 @@ public class ServicioRepository {
         return buscar(texto, null);
     }
 
-    /** Filtra por código o nombre y además por tipo (null = todos los tipos). */
+    /** Filtra por código, nombre o cliente y además por tipo (null = todos los tipos). */
     public List<ServicioTecnico> buscar(String texto, TipoServicio tipo) throws PersistenciaException {
         return filtrar(dao.listarTodos(), texto, tipo);
     }
